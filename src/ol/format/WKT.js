@@ -555,7 +555,7 @@ class Parser {
 
       if (isEmpty) {
         if (geomType == 'POINT') {
-          coordinates = [NaN, NaN];
+          coordinates = new Array(this.layout_.length).fill(NaN);
         } else {
           coordinates = [];
         }
@@ -748,7 +748,7 @@ class WKT extends TextFeature {
  */
 function encodePointGeometry(geom) {
   const coordinates = geom.getCoordinates();
-  if (coordinates.length === 0) {
+  if (coordinates.every(Number.isNaN)) {
     return '';
   }
   return coordinates.join(' ');
@@ -760,9 +760,9 @@ function encodePointGeometry(geom) {
  */
 function encodeMultiPointGeometry(geom) {
   const array = [];
-  const components = geom.getPoints();
-  for (let i = 0, ii = components.length; i < ii; ++i) {
-    array.push('(' + encodePointGeometry(components[i]) + ')');
+  const coordinates = geom.getCoordinates();
+  for (let i = 0, ii = coordinates.length; i < ii; ++i) {
+    array.push('(' + coordinates[i].join(' ') + ')');
   }
   return array.join(',');
 }

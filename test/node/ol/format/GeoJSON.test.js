@@ -864,6 +864,13 @@ describe('ol/format/GeoJSON.js', function () {
       );
     });
 
+    it('encodes an empty point with an empty coordinate array', function () {
+      const point = new Point([NaN, NaN, NaN], 'XYZ');
+      const json = format.writeGeometry(point);
+      assert.deepEqual(JSON.parse(json), {type: 'Point', coordinates: []});
+      assert.isNull(format.readGeometry(json));
+    });
+
     it('accepts featureProjection', function () {
       const point = new Point(fromLonLat([10, 20]));
       const geojson = format.writeGeometry(point, {

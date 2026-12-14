@@ -1001,12 +1001,22 @@ describe('ol/format/WKT.js', function () {
   });
 
   it('Empty geometries read / written correctly', function () {
-    const wkt = 'POINT EMPTY';
-    const geom = format.readGeometry(wkt);
-    const coordinates = geom.getCoordinates();
-    assert.strictEqual(coordinates.length, 2);
-    assert.strictEqual(isNaN(coordinates[0]), true);
-    assert.strictEqual(isNaN(coordinates[1]), true);
+    for (const [suffix, layout] of [
+      ['', 'XY'],
+      [' Z', 'XYZ'],
+      [' M', 'XYM'],
+      [' ZM', 'XYZM'],
+    ]) {
+      const wkt = 'POINT' + suffix + ' EMPTY';
+      const geom = format.readGeometry(wkt);
+      assert.strictEqual(geom.getLayout(), layout);
+      assert.deepEqual(
+        geom.getCoordinates(),
+        new Array(layout.length).fill(NaN),
+      );
+      assert.strictEqual(format.writeGeometry(geom), wkt);
+    }
+
     const wkts = [
       'LINESTRING',
       'POLYGON',
