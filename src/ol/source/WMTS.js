@@ -355,7 +355,8 @@ export default WMTS;
  *       an error is thrown.
  *  - requestEncoding - {string} url encoding format for the layer. Default is
  *       the first tile url format found in the GetCapabilities response.
- *  - style - {string} The name of the style
+ *  - style - {string} The name of the style. If the layer advertises no styles,
+ *       this value is used as the style identifier and defaults to 'default'.
  *  - format - {string} Image format for the layer. Default is the first
  *       format returned in the GetCapabilities response.
  *  - crossOrigin - {string|null|undefined} Cross origin. Default is `undefined`.
@@ -424,7 +425,8 @@ export function optionsFromCapabilities(wmtsCap, config) {
   if ('format' in config) {
     format = /** @type {string} */ (config['format']);
   }
-  idx = l['Style'].findIndex(function (/** @type {Object<string, *>} */ elt) {
+  const styles = l['Style'] ?? [];
+  idx = styles.findIndex(function (/** @type {Object<string, *>} */ elt) {
     if ('style' in config) {
       return elt['Title'] == config['style'];
     }
@@ -433,7 +435,9 @@ export function optionsFromCapabilities(wmtsCap, config) {
   if (idx < 0) {
     idx = 0;
   }
-  const style = /** @type {string} */ (l['Style'][idx]['Identifier']);
+  const style = /** @type {string} */ (
+    styles.length ? styles[idx]['Identifier'] : (config['style'] ?? 'default')
+  );
 
   /** @type {Object<string, *>} */
   const dimensions = {};

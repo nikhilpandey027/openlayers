@@ -36,6 +36,28 @@ describe('ol/source/WMTS', function () {
       assert.strictEqual(options, null);
     });
 
+    it('uses a fallback when the layer does not advertise styles', function () {
+      const withoutStyles = parser.read(
+        content.replace(/<Style\b[^>]*>[\s\S]*?<\/Style>/g, ''),
+      );
+      const config = {
+        layer: 'BlueMarbleNextGeneration',
+        matrixSet: 'google3857',
+      };
+      const options = optionsFromCapabilities(withoutStyles, config);
+      assert.strictEqual(options.style, 'default');
+
+      const custom = optionsFromCapabilities(withoutStyles, {
+        ...config,
+        style: 'custom',
+      });
+      const source = new WMTS(custom);
+      assert.include(
+        source.getTileUrlFunction()([0, 0, 0], 1, options.projection),
+        'style=custom',
+      );
+    });
+
     it('passes the crossOrigin option', function () {
       const options = optionsFromCapabilities(capabilities, {
         layer: 'BlueMarbleNextGeneration',
