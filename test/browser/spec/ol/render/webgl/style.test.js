@@ -103,6 +103,26 @@ describe('ol/render/webgl/style', () => {
       assert.property(result.attributes, 'prop_attr0');
     });
 
+    it('checks for a property without changing its color attribute type', () => {
+      const result = parseLiteralStyle(
+        {'fill-color': ['get', 'color']},
+        undefined,
+        ['has', 'color'],
+      );
+      const {prop_color: color, has_color: hasColor} = result.attributes;
+      assert.strictEqual(color.size, 2);
+      assert.strictEqual(
+        result.builder.shapeDiscardExpression_,
+        '!(a_has_color > 0.0)',
+      );
+
+      const feature = new Feature({color: 'red'});
+      assert.deepEqual(color.callback(feature), packColor('red'));
+      assert.strictEqual(hasColor.callback(feature), 1);
+      assert.strictEqual(hasColor.callback(new Feature({color: null})), 1);
+      assert.strictEqual(hasColor.callback(new Feature()), 0);
+    });
+
     it('parses a style with a filter (involving a line-metric)', () => {
       const result = parseLiteralStyle(
         {

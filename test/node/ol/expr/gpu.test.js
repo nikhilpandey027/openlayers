@@ -175,7 +175,7 @@ describe('ol/expr/gpu.js', () => {
         name: 'has',
         type: AnyType,
         expression: ['has', 'myAttr'],
-        expected: '(a_prop_myAttr != -9999999.0)',
+        expected: '(a_has_myAttr > 0.0)',
       },
       {
         name: 'time',
@@ -358,7 +358,7 @@ describe('ol/expr/gpu.js', () => {
         type: AnyType,
         expression: ['any', true, ['get', 'attr6'], true, ['has', 'attr7']],
         expected:
-          '(true || (a_prop_attr6 > 0.0) || true || (a_prop_attr7 != -9999999.0))',
+          '(true || (a_prop_attr6 > 0.0) || true || (a_has_attr7 > 0.0))',
       },
       {
         name: 'between',

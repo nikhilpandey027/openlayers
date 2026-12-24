@@ -37,9 +37,6 @@ function pushCustomAttributesInRenderInstructions(
     }
     const arrayValue = Array.isArray(value) ? value : undefined;
     let first = arrayValue ? arrayValue[0] : value;
-    if (first === UNDEFINED_PROP_VALUE) {
-      console.warn('The "has" operator might return false positives.'); // eslint-disable-line no-console
-    }
     if (first === undefined) {
       first = UNDEFINED_PROP_VALUE;
     } else if (first === null) {

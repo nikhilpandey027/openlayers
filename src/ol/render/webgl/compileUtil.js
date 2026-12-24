@@ -153,6 +153,10 @@ export function applyContextToBuilder(builder, context) {
     }
   }
 
+  for (const propName of context.propertyPresence) {
+    builder.addAttribute(`a_has_${propName}`, 'float');
+  }
+
   // add functions that were collected in the compilation contexts
   for (const functionName in context.functions) {
     builder.addVertexShaderFunction(context.functions[functionName]);
@@ -234,5 +238,15 @@ export function generateAttributesFromContext(context) {
       callback,
     };
   }
+  for (const propName of context.propertyPresence) {
+    attributes[`has_${propName}`] = {
+      size: 1,
+      callback(feature) {
+        const properties = feature.getPropertiesInternal();
+        return properties && Object.hasOwn(properties, propName) ? 1 : 0;
+      },
+    };
+  }
+
   return attributes;
 }

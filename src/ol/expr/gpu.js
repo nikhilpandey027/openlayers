@@ -131,6 +131,7 @@ export function uniformNameForVariable(variableName) {
  * @typedef {Object} CompilationContext
  * @property {Map<string, ValueType>} variables Variables and their types (transferred from the parsing context)
  * @property {Map<string, ValueType>} properties Properties and their types (transferred from the parsing context)
+ * @property {Set<string>} propertyPresence Properties checked for presence.
  * @property {Object<string, string>} functions Lookup of functions used by the style.
  * @property {number} [bandCount] Number of bands per pixel.
  * @property {Array<PaletteTexture>} [paletteTextures] List of palettes used by the style.
@@ -147,6 +148,7 @@ export function newCompilationContext(inputVariables) {
   return {
     variables: new Map(),
     properties: new Map(),
+    propertyPresence: new Set(),
     functions: {},
     bandCount: 0,
     featureId: false,
@@ -250,8 +252,9 @@ const compilers = {
   },
   [Ops.Has]: (context, expression) => {
     const firstArg = /** @type {LiteralExpression} */ (expression.args[0]);
-    const propName = /** @type {string} */ (firstArg.value);
-    return `(a_prop_${propName} != ${numberToGlsl(UNDEFINED_PROP_VALUE)})`;
+    const propName = String(firstArg.value);
+    context.propertyPresence.add(propName);
+    return `(a_has_${propName} > 0.0)`;
   },
   [Ops.Resolution]: () => 'u_resolution',
   [Ops.TileResolution]: () => Uniforms.TEXTURE_RESOLUTION,
@@ -438,7 +441,6 @@ ${ifBlocks}
   // Ops.Coalesce
   // Ops.Concat
   // Ops.ToString
-  // Ops.Has
 };
 
 /**

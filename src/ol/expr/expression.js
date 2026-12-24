@@ -665,7 +665,7 @@ function withGetArgs(encoded, returnType, context) {
         );
       }
     }
-    if (i === 0) {
+    if (i === 0 && encoded[0] === Ops.Get) {
       context.properties.set(String(key), returnType);
     }
   }

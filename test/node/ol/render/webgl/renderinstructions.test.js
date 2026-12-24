@@ -1,9 +1,6 @@
 import {assert} from 'chai';
 import Feature from '../../../../../src/ol/Feature.js';
-import {
-  getStringNumberEquivalent,
-  UNDEFINED_PROP_VALUE,
-} from '../../../../../src/ol/expr/gpu.js';
+import {getStringNumberEquivalent} from '../../../../../src/ol/expr/gpu.js';
 import LineString from '../../../../../src/ol/geom/LineString.js';
 import Point from '../../../../../src/ol/geom/Point.js';
 import Polygon from '../../../../../src/ol/geom/Polygon.js';
@@ -347,52 +344,6 @@ describe('ol/render/webgl/renderinstructions.js', function () {
         Array.from(renderInstructions),
         [2, 2, 1, 2, -9999999, -9999999, 6, 6, 1, 2, -9999999, -9999999],
       );
-    });
-
-    describe('an attribute value conflicts with UNDEFINED_PROP_VALUE', () => {
-      let consoleSpy, originalConsole;
-      beforeEach(() => {
-        originalConsole = console;
-        consoleSpy = vi.fn();
-        global.console = {
-          ...console,
-          warn: consoleSpy,
-        };
-        mixedBatch = new MixedGeometryBatch();
-        mixedBatch.addFeatures([
-          new Feature({
-            test: UNDEFINED_PROP_VALUE,
-            geometry: new Point([10, 20]),
-          }),
-        ]);
-      });
-      afterEach(function () {
-        global.console = originalConsole;
-      });
-      it('outputs a console warning', () => {
-        renderInstructions = generatePointRenderInstructions(
-          mixedBatch.pointBatch,
-          new Float32Array(0),
-          labelsArray,
-          [
-            {
-              name: 'test',
-              size: 1,
-              callback: function (feature) {
-                return feature.get('test');
-              },
-            },
-          ],
-          SAMPLE_TRANSFORM,
-        );
-
-        assert.isTrue(
-          consoleSpy.mock.calls.some(
-            (args) =>
-              args[0] === 'The "has" operator might return false positives.',
-          ),
-        );
-      });
     });
   });
 });

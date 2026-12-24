@@ -83,6 +83,7 @@ describe('ol/render/webgl/compileUtil', () => {
         addFragmentShaderFunction: vi.fn(),
       };
       const context = {
+        ...newCompilationContext(),
         variables: new Map([['myColor', ColorType]]),
         properties: new Map([
           ['colorProp', ColorType],
@@ -161,6 +162,7 @@ describe('ol/render/webgl/compileUtil', () => {
   describe('generateAttributesFromContext', () => {
     it('generates attributes', () => {
       const context = {
+        ...newCompilationContext(),
         properties: new Map([
           ['colorProp', ColorType],
           ['stringProp', StringType],
